@@ -14,8 +14,8 @@ Open the address it prints. To deploy, import the folder into Vercel (framework:
        VITE_SUPABASE_ANON_KEY=your-anon-or-publishable-key
 
    `.env` is ignored by Git. `.env.example` shows the required variable names.
-2. Create the `pages` table and its row-level security policies using your SQL. Create a Storage bucket named `scrapbook-photos` and apply the storage policies.
+2. Create the `pages` table and bucket using your SQL. Then run [`supabase/owner-readonly-policies.sql`](./supabase/owner-readonly-policies.sql) in the Supabase SQL Editor. It leaves page/photo reads available to signed-in users, but restricts page edits/deletes and photo changes to the account that owns them.
 3. Run `npm run dev`, then sign in or create an account in the app. Page edits are saved to the `pages` table; photos are uploaded to the bucket.
 4. For Vercel, add both variables in **Project Settings → Environment Variables** for each deployment environment, then redeploy. Vite's `VITE_` variables are included in browser code, so use only the Supabase anon/publishable key here—never a service-role key.
 
-The supplied select, update, and delete policies allow any authenticated user to access every page/photo. If accounts should only access their own scrapbook, restrict those policies to the row's `author_id` and the matching storage path before inviting multiple users.
+The read policies intentionally let any signed-in account view all saved pages/photos. The app marks pages from other accounts as view-only; database policies enforce the same restriction independently of the UI.

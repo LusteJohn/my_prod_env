@@ -25,6 +25,7 @@ function toRecord(page) {
 function fromRecord(row, photoUrls = {}) {
   return {
     id: row.id,
+    authorId: row.author_id,
     t: row.title,
     c: row.category,
     w: row.from_name,

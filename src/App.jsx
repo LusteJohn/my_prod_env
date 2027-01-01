@@ -53,6 +53,7 @@ export default function App() {
   const saveQueue = useRef(Promise.resolve())
   const page = pages[n]
   const userId = user?.id
+  const canEdit = page?.authorId === userId
 
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined
@@ -112,6 +113,7 @@ export default function App() {
   }, [userId, loadAttempt])
 
   async function persistPage(item) {
+    if (item.authorId !== userId) throw new Error('You can only edit pages you created.')
     clearTimeout(saveTimer.current)
     const snapshot = JSON.stringify(item)
     const operation = saveQueue.current.catch(() => {}).then(() => updatePage(item))
@@ -172,13 +174,14 @@ export default function App() {
   }
 
   function go(index) {
+    if (pages[index]?.authorId !== userId) setEditing(false)
     setTurn(turnCount => turnCount + 1)
     setN(index)
     slot.current = 0
   }
 
   const update = (index, change) => setPages(all => all.map((item, key) =>
-    key === index ? { ...item, ...change(item) } : item))
+    key === index && item.authorId === userId ? { ...item, ...change(item) } : item))
   const set = values => update(n, () => values)
 
   async function addPage() {
@@ -198,6 +201,11 @@ export default function App() {
     const input = event.target
     const index = n
     let currentPage = pages[index]
+    if (currentPage.authorId !== userId) {
+      setStatus('You can only add photos to pages you created.')
+      input.value = ''
+      return
+    }
     const count = LAYOUTS[currentPage.l]?.photos.length || 0
     if (!count) {
       setStatus('This template has no photo frame.')
@@ -246,6 +254,10 @@ export default function App() {
   }
 
   async function deleteCurrentPage() {
+    if (!canEdit) {
+      setStatus('You can only delete pages you created.')
+      return
+    }
     if (!window.confirm('Delete this page?')) return
     try {
       const removed = page
@@ -255,6 +267,7 @@ export default function App() {
       savedPages.current.delete(removed.id)
       for (const item of nextPages) savedPages.current.set(item.id, JSON.stringify(item))
       setPages(nextPages)
+      setEditing(false)
       go(Math.max(0, Math.min(n, nextPages.length - 1)))
       setStatus(cleanupWarning || 'Page deleted.')
     } catch (error) {
@@ -317,7 +330,9 @@ export default function App() {
         </nav>
         <div className="tools">
           <button onClick={addPage}>Add new page</button>
-          <button onClick={() => setEditing(true)}>Edit this page</button>
+          {canEdit
+            ? <button onClick={() => setEditing(true)}>Edit this page</button>
+            : <span className="read-only">View-only page</span>}
           <button onClick={() => { setEditing(false); setOpen(false) }}>Close book</button>
         </div>
       </section>
@@ -325,7 +340,7 @@ export default function App() {
         <span>Signed in as {user.email}</span>
         <button type="button" onClick={signOut}>Sign out</button>
       </section>
-      <Editor page={page} set={set} fileRef={fileRef} onFiles={addPhotos}
+      {canEdit && <Editor page={page} set={set} fileRef={fileRef} onFiles={addPhotos}
         onDone={async () => {
           try {
             await persistPage(page)
@@ -333,7 +348,7 @@ export default function App() {
           } catch (error) {
             setStatus(`Could not save this page: ${messageOf(error)}`)
           }
-        }} onDeletePage={deleteCurrentPage} status={status} />
+        }} onDeletePage={deleteCurrentPage} status={status} />}
     </main>
   )
 }

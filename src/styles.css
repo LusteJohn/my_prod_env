@@ -41,6 +41,7 @@ button{font:17px 'IM Fell English',serif;background:#7a2e22;color:#f6ead0;border
 @keyframes appear{from{opacity:0}}
 .closed nav,.closed .tools{visibility:hidden}
 .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.read-only{align-self:center;color:#f6ead0}
 body:not(.editing) #f,body:not(.editing) .editor{display:none}
 body:not(.editing) .st{cursor:default;pointer-events:none}
 @media(min-width:800px){
