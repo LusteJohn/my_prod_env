@@ -20,9 +20,30 @@ main{max-width:940px;margin:auto;padding:14px;display:flex;flex-wrap:wrap;gap:16
 nav{display:flex;justify-content:space-between;align-items:center;color:#f6ead0;margin:10px 0}
 .editor{flex:1 1 280px;background:var(--panel);padding:16px;border:4px double #9c7a52}
 .auth{width:min(100%,440px);margin:8vh auto;background:var(--panel);padding:20px;border:4px double #9c7a52}
-.auth h1{margin-top:0}.auth button{margin:12px 8px 0 0}.auth .text-button{background:transparent;color:var(--ink);text-decoration:underline;padding-left:0;padding-right:0}
+.auth h1{margin-top:0}
 .auth code{overflow-wrap:anywhere}.notice{width:100%;text-align:center;color:#f6ead0}
 .account{width:100%;display:flex;justify-content:center;align-items:center;gap:12px;color:#f6ead0}
+.login{width:100%;max-width:none;min-height:100vh;min-height:100dvh;margin:0;display:grid;place-items:center;padding:20px 12px;overflow:hidden}
+.login .card{position:relative;width:100%;max-width:390px}
+.login form{box-sizing:border-box;padding:60px 38px 64px;color:#3d2b1c;background:url('/assets/p0.webp') center/100% 100% no-repeat;filter:drop-shadow(0 12px 16px #0008);font:18px/1.4 'IM Fell English',Georgia,serif}
+.login h1{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.login h1 span{display:flex;justify-content:center}
+.login h1 img{height:30px}
+.login .card>img{position:absolute;pointer-events:none}
+.login .tape{top:-8px;left:24%;width:52%;height:36px;transform:rotate(-2deg)}
+.login .rose{top:-26px;right:-6px;width:64px;transform:rotate(12deg)}
+.login .lavender{bottom:-24px;left:-6px;width:50px;transform:rotate(-12deg)}
+.login .daisies{top:-22px;left:-6px;width:54px;transform:rotate(-14deg)}
+.login .corner{bottom:-22px;right:-2px;width:80px}
+.login label{display:block;margin-top:14px}
+.login input{box-sizing:border-box;width:100%;padding:9px;font:16px 'Special Elite',monospace;color:#3d2b1c;background:#fbf6ea;border:1px solid #9c7a52}
+.login button{cursor:pointer;font:18px 'IM Fell English',Georgia,serif}
+.login .submit{width:100%;margin-top:20px;padding:10px;color:#f6ead0;background:#7a2e22;border:0}
+.login .submit:disabled{opacity:.6;cursor:wait}
+.login .show,.login .mode-switch{margin-top:6px;padding:0;color:#7a2e22;background:none;border:0;text-decoration:underline}
+.login .mode-switch{display:block;margin-top:12px}
+.login [role=status]{margin:14px 0 0;color:#3d2b1c;text-align:center}
+.login [role=alert]{margin:14px 0 0;color:#8c1d12;text-align:center}
 label{display:block;margin-top:10px}
 input,select,textarea{width:100%;font:16px 'Special Elite',monospace;color:var(--ink);background:var(--panel);border:1px solid #9c7a52;padding:7px}
 button{font:17px 'IM Fell English',serif;background:#7a2e22;color:#f6ead0;border:0;padding:8px 14px;cursor:pointer}

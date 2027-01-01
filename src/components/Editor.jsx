@@ -5,7 +5,7 @@ export default function Editor({ page, set, onFiles, fileRef, onDone, onDeletePa
   const options = list => list.map((n, i) => <option key={n} value={String(i)}>{n}</option>)
   return (
     <div className="editor">
-      <label>Page title (cut-out letters)<input maxLength={24} {...field('t')} /></label>
+      <label>Page title (cut-out letters and numbers)<input maxLength={24} {...field('t')} /></label>
       <label>Category<select {...field('c')}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
       <label>From<input maxLength={20} placeholder="Your name" {...field('w')} /></label>
       <label>Template<select {...field('l')}>{options(LAYOUTS.map(l => l.name))}</select></label>
