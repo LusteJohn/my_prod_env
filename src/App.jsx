@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Page from './components/Page.jsx'
 import Editor from './components/Editor.jsx'
+import Login from './components/Login.jsx'
 import { blankPage, asset, LAYOUTS } from './config.js'
 import {
   createPage,
@@ -35,8 +36,6 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [authReady, setAuthReady] = useState(false)
   const [authMode, setAuthMode] = useState('signin')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [authStatus, setAuthStatus] = useState('')
   const [pages, setPages] = useState([])
   const [n, setN] = useState(0)
@@ -143,21 +142,17 @@ export default function App() {
     return () => clearTimeout(saveTimer.current)
   }, [pages, loaded, userId])
 
-  async function handleAuth(event) {
-    event.preventDefault()
+  async function handleAuth(emailAddress, passwordValue) {
     setAuthStatus('')
-    try {
-      if (authMode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email, password })
-        if (error) throw error
-        if (!data.session) setAuthStatus('Check your email to confirm your account, then sign in.')
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password })
-        if (error) throw error
-      }
-    } catch (error) {
-      setAuthStatus(`Sign-in failed: ${messageOf(error)}`)
+    if (authMode === 'signup') {
+      const { data, error } = await supabase.auth.signUp({ email: emailAddress, password: passwordValue })
+      if (error) throw error
+      if (!data.session) setAuthStatus('Check your email to confirm your account, then sign in.')
+      return
     }
+
+    const { error } = await supabase.auth.signInWithPassword({ email: emailAddress, password: passwordValue })
+    if (error) throw error
   }
 
   async function signOut() {
@@ -290,19 +285,15 @@ export default function App() {
 
   if (!user) {
     return (
-      <main>
-        <form className="auth" onSubmit={handleAuth}>
-          <h1>Our scrapbook</h1>
-          <p>{authMode === 'signup' ? 'Create an account to keep your pages in Supabase.' : 'Sign in to open your scrapbook.'}</p>
-          <label>Email<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} /></label>
-          <label>Password<input type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} minLength={6} required value={password} onChange={event => setPassword(event.target.value)} /></label>
-          <button type="submit">{authMode === 'signup' ? 'Create account' : 'Sign in'}</button>
-          <button type="button" className="text-button" onClick={() => { setAuthMode(authMode === 'signup' ? 'signin' : 'signup'); setAuthStatus('') }}>
-            {authMode === 'signup' ? 'Already have an account? Sign in' : 'Need an account? Create one'}
-          </button>
-          <p role="status">{authStatus}</p>
-        </form>
-      </main>
+      <Login
+        authMode={authMode}
+        onLogin={handleAuth}
+        onToggleMode={() => {
+          setAuthMode(mode => mode === 'signup' ? 'signin' : 'signup')
+          setAuthStatus('')
+        }}
+        status={authStatus}
+      />
     )
   }
 

@@ -7,7 +7,7 @@ function Title({ text }) {
     <div id="title" aria-label={text}>
       {text.split(' ').map((word, n) => (
         <span key={n} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', marginRight: '4cqw' }}>
-          {[...word].map((ch, k) => /[a-z]/i.test(ch)
+          {[...word].map((ch, k) => /[a-z0-9]/i.test(ch)
             ? <img key={k} src={asset(ch.toUpperCase())} alt="" style={{ height }} />
             : ch)}
         </span>
