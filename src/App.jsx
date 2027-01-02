@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import Page from './components/Page.jsx'
 import Editor from './components/Editor.jsx'
 import Login from './components/Login.jsx'
+import PhotoModal from './components/PhotoModal.jsx'
 import { blankPage, asset, LAYOUTS } from './config.js'
 import {
   createPage,
   deletePage as removePage,
   deletePhoto,
+  getPhotoUrl,
   isSupabaseConfigured,
   loadPages,
   supabase,
@@ -23,9 +25,12 @@ async function shrink(file) {
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Could not prepare that photo.')
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not prepare that photo.')), 'image/jpeg', 0.75)
+  const blob = await new Promise(resolve => {
+    canvas.toBlob(resolve, 'image/webp', 0.75)
   })
+  bitmap.close()
+  if (!blob) throw new Error('Could not prepare that photo.')
+  return blob
 }
 
 function messageOf(error) {
@@ -40,6 +45,7 @@ export default function App() {
   const [pages, setPages] = useState([])
   const [n, setN] = useState(0)
   const [status, setStatus] = useState('')
+  const [selectedPhoto, setSelectedPhoto] = useState(null)
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const [turn, setTurn] = useState(0)
@@ -50,6 +56,7 @@ export default function App() {
   const savedPages = useRef(new Map())
   const saveTimer = useRef(null)
   const saveQueue = useRef(Promise.resolve())
+  const photoRequest = useRef(0)
   const page = pages[n]
   const userId = user?.id
   const canEdit = page?.authorId === userId
@@ -168,7 +175,29 @@ export default function App() {
     if (error) setStatus(`Could not sign out: ${messageOf(error)}`)
   }
 
+  function closePhoto() {
+    photoRequest.current += 1
+    setSelectedPhoto(null)
+  }
+
+  async function showPhoto(index) {
+    const path = page.photoPaths?.[index]
+    const request = ++photoRequest.current
+    setSelectedPhoto({ path, index, url: page.i[index], alt: `Photo from ${page.t}` })
+    if (!path) return
+
+    try {
+      const url = await getPhotoUrl(path)
+      if (photoRequest.current === request) {
+        setSelectedPhoto(current => current?.path === path ? { ...current, url } : current)
+      }
+    } catch (error) {
+      if (photoRequest.current === request) setStatus(`Could not load the full-size photo: ${messageOf(error)}`)
+    }
+  }
+
   function go(index) {
+    closePhoto()
     if (pages[index]?.authorId !== userId) setEditing(false)
     setTurn(turnCount => turnCount + 1)
     setN(index)
@@ -307,39 +336,57 @@ export default function App() {
   }
 
   return (
-    <main className={editing ? 'editing-layout' : ''}>
-      <section className={`book ${open ? 'open' : 'closed'}`}>
-        <div className="stage">
-          <Page page={page} onPhoto={index => { if (!editing) return; slot.current = index; fileRef.current.click() }} />
-          {turn > 0 && <div key={turn} className="leaf" />}
-          <button type="button" id="cover" onClick={() => setOpen(true)}>Our scrapbook<img src={asset('f0')} alt="" /><small>Tap to open</small></button>
-        </div>
-        <nav>
-          <button onClick={() => go((n + pages.length - 1) % pages.length)}>Previous</button>
-          <span>Page {n + 1} of {pages.length}</span>
-          <button onClick={() => go((n + 1) % pages.length)}>Next page</button>
-        </nav>
-        <div className="tools">
-          <button onClick={addPage}>Add new page</button>
-          {canEdit
-            ? <button onClick={() => setEditing(true)}>Edit this page</button>
-            : <span className="read-only">View-only page</span>}
-          <button onClick={() => { setEditing(false); setOpen(false) }}>Close book</button>
-        </div>
-      </section>
-      <section className="account">
-        <span>Signed in as {user.email}</span>
-        <button type="button" onClick={signOut}>Sign out</button>
-      </section>
-      {canEdit && <Editor page={page} set={set} fileRef={fileRef} onFiles={addPhotos}
-        onDone={async () => {
-          try {
-            await persistPage(page)
-            setEditing(false)
-          } catch (error) {
-            setStatus(`Could not save this page: ${messageOf(error)}`)
-          }
-        }} onDeletePage={deleteCurrentPage} status={status} />}
-    </main>
+    <>
+      <main className={editing ? 'editing-layout' : ''}>
+        <section className={`book ${open ? 'open' : 'closed'}`}>
+          <div className="stage">
+            <Page page={page} onPhoto={index => {
+              if (page.i[index]) {
+                showPhoto(index)
+              } else if (editing) {
+                slot.current = index
+                fileRef.current.click()
+              }
+            }} />
+            {turn > 0 && <div key={turn} className="leaf" />}
+            <button type="button" id="cover" onClick={() => setOpen(true)}>Our scrapbook<img src={asset('f0')} alt="" /><small>Tap to open</small></button>
+          </div>
+          <nav>
+            <button onClick={() => go((n + pages.length - 1) % pages.length)}>Previous</button>
+            <span>Page {n + 1} of {pages.length}</span>
+            <button onClick={() => go((n + 1) % pages.length)}>Next page</button>
+          </nav>
+          <div className="tools">
+            <button onClick={addPage}>Add new page</button>
+            {canEdit
+              ? <button onClick={() => setEditing(true)}>Edit this page</button>
+              : <span className="read-only">View-only page</span>}
+            <button onClick={() => { setEditing(false); setOpen(false) }}>Close book</button>
+          </div>
+        </section>
+        <section className="account">
+          <span>Signed in as {user.email}</span>
+          <button type="button" onClick={signOut}>Sign out</button>
+        </section>
+        {canEdit && <Editor page={page} set={set} fileRef={fileRef} onFiles={addPhotos}
+          onDone={async () => {
+            try {
+              await persistPage(page)
+              setEditing(false)
+            } catch (error) {
+              setStatus(`Could not save this page: ${messageOf(error)}`)
+            }
+          }} onDeletePage={deleteCurrentPage} status={status} />}
+      </main>
+      <PhotoModal
+        photo={selectedPhoto}
+        onClose={closePhoto}
+        onReplace={selectedPhoto && editing && canEdit ? () => {
+          slot.current = selectedPhoto.index
+          closePhoto()
+          fileRef.current.click()
+        } : null}
+      />
+    </>
   )
 }
