@@ -23,7 +23,14 @@ export default function Page({ page, onPhoto }) {
       <Title text={page.t} />
       <div className="paper" style={{ ...box(layout.letter), backgroundImage: `url(${asset('p' + page.p)})` }}><p>{page.m}</p></div>
       {layout.photos.map((pos, k) => (
-        <button key={k} type="button" className="photo" style={box(pos)} onClick={() => onPhoto(k)}>
+        <button
+          key={k}
+          type="button"
+          className="photo"
+          style={box(pos)}
+          aria-label={page.i[k] ? `View photo ${k + 1} full size` : 'Add a photo'}
+          onClick={() => onPhoto(k)}
+        >
           <span style={page.i[k] ? { backgroundImage: `url(${page.i[k]})` } : undefined}>{page.i[k] ? '' : 'Add a photo'}</span>
         </button>
       ))}

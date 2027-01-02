@@ -87,9 +87,13 @@ export async function deletePage(page) {
 }
 
 export async function uploadPhoto(blob, userId, pageId) {
-  const path = `${userId}/${pageId}/${crypto.randomUUID()}.jpg`
+  const extensions = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }
+  const contentType = blob.type
+  const extension = extensions[contentType]
+  if (!extension) throw new Error('The prepared photo format is not supported.')
+  const path = `${userId}/${pageId}/${crypto.randomUUID()}.${extension}`
   const { error } = await supabase.storage.from(bucket).upload(path, blob, {
-    contentType: 'image/jpeg',
+    contentType,
     upsert: false,
   })
   if (error) throw error
@@ -101,6 +105,12 @@ export async function uploadPhoto(blob, userId, pageId) {
     throw urlError
   }
   return { path, url: data.signedUrl }
+}
+
+export async function getPhotoUrl(path) {
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 60 * 60)
+  if (error) throw error
+  return data.signedUrl
 }
 
 export async function deletePhoto(path) {

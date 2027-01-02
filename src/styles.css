@@ -65,6 +65,11 @@ button{font:17px 'IM Fell English',serif;background:#7a2e22;color:#f6ead0;border
 .read-only{align-self:center;color:#f6ead0}
 body:not(.editing) #f,body:not(.editing) .editor{display:none}
 body:not(.editing) .st{cursor:default;pointer-events:none}
+.photo-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:#160f0bcc;backdrop-filter:blur(4px)}
+.photo-modal-content{position:relative;display:grid;justify-items:center;gap:14px;max-width:min(94vw,1200px);max-height:94dvh;padding:18px;background:#f1e4c8;border:6px double #9c7a52;box-shadow:0 16px 48px #0009}
+.photo-modal-image{display:block;max-width:calc(94vw - 48px);max-height:calc(94dvh - 100px);object-fit:contain}
+.photo-modal-close{position:absolute;top:6px;right:6px;z-index:1;width:40px;height:40px;padding:0;border:2px solid #f6ead0;border-radius:50%;font-size:28px;line-height:1;background:#7a2e22;color:#f6ead0}
+.photo-modal-replace{max-width:100%}
 @media(min-width:800px){
   main.editing-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,1fr)}
   main.editing-layout .book{grid-column:1;grid-row:1;width:100%;max-width:520px;margin:0 auto}
